@@ -1,0 +1,44 @@
+{
+  "name": "brawlhalla-combo-box",
+  "version": "1.0.0",
+  "description": "Responsive Brawlhalla combo reference for web and Windows.",
+  "author": "misterhatman",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable --x64",
+    "test": "node scripts/validate.js"
+  },
+  "devDependencies": {
+    "electron": "43.1.0",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "io.github.misterhatman.brawlhallacombobox",
+    "productName": "Brawlhalla Combo Box",
+    "asar": true,
+    "compression": "maximum",
+    "files": [
+      "index.html",
+      "main.js",
+      "LICENSE",
+      "README.md"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Brawlhalla-Combo-Box-${version}-${arch}.${ext}",
+      "signAndEditExecutable": false
+    }
+  }
+}

@@ -1,0 +1,1594 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Brawlhalla Combo List</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #171a26;
+        --bg-strong: #0d1020;
+        --surface: #24293a;
+        --surface-raised: #31384d;
+        --text: #f7f8ff;
+        --muted: #c9d1e6;
+        --border: rgba(255, 255, 255, 0.16);
+        --shadow: rgba(0, 0, 0, 0.32);
+        --yellow: #ffd33d;
+        --cyan: #46d9ff;
+        --pink: #ff4fa3;
+        --focus: #ffffff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        min-height: 100%;
+      }
+
+      body {
+        min-height: 100%;
+        margin: 0;
+        background:
+          radial-gradient(circle at 12% 8%, rgba(255, 211, 61, 0.24), transparent 28rem),
+          radial-gradient(circle at 88% 12%, rgba(70, 217, 255, 0.22), transparent 30rem),
+          linear-gradient(135deg, var(--bg-strong), var(--bg));
+        color: var(--text);
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      button,
+      select {
+        font: inherit;
+      }
+
+      :focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 3px;
+      }
+
+      .app-shell {
+        width: min(1180px, calc(100% - 2rem));
+        margin: 0 auto;
+        padding: 1rem 0 2.5rem;
+      }
+
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: minmax(12rem, 1fr) auto minmax(12rem, 15rem);
+        gap: 0.6rem;
+        padding: 0.75rem 0;
+        background: linear-gradient(180deg, var(--bg-strong) 65%, transparent);
+      }
+
+      .toolbar input,
+      .toolbar select,
+      .search-button {
+        width: 100%;
+        min-height: 2.9rem;
+        border: 2px solid var(--border);
+        border-radius: 0.7rem;
+        background: var(--surface);
+        color: var(--text);
+        padding: 0 0.85rem;
+        font-weight: 800;
+        box-shadow: 0 8px 22px var(--shadow);
+      }
+
+      .toolbar select,
+      .search-button {
+        cursor: pointer;
+      }
+
+      .search-button {
+        width: auto;
+        min-width: 6.5rem;
+        border: 0;
+        background: var(--cyan);
+        color: #111827;
+        font-weight: 900;
+      }
+
+      .combo-list {
+        display: grid;
+        gap: 0.65rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .combo-row {
+        display: grid;
+        grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 2fr);
+        align-items: center;
+        gap: 1rem;
+        min-width: 0;
+        padding: 0.85rem 1rem;
+        border: 2px solid var(--border);
+        border-radius: 0.85rem;
+        background:
+          linear-gradient(145deg, color-mix(in srgb, var(--surface-raised) 28%, transparent), var(--surface)),
+          var(--surface);
+        box-shadow: 0 10px 24px var(--shadow);
+      }
+
+      .combo-name {
+        min-width: 0;
+        color: var(--text);
+        font-size: 0.98rem;
+        font-weight: 900;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
+      }
+
+      .combo-name strong {
+        color: var(--cyan);
+      }
+
+      .combo-sequence {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+        min-width: 0;
+      }
+
+      .step {
+        display: inline-flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        min-height: 2.3rem;
+        min-width: 0;
+        padding: 0.42rem 0.58rem;
+        border-left: 0.28rem solid var(--yellow);
+        border-radius: 0.55rem;
+        background: var(--surface-raised);
+        color: var(--muted);
+        font-size: 0.88rem;
+        font-weight: 700;
+        line-height: 1.35;
+        overflow-wrap: anywhere;
+      }
+
+      .step-separator {
+        color: var(--pink);
+        font-weight: 900;
+      }
+
+      .key {
+        position: relative;
+        isolation: isolate;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 2rem;
+        min-height: 2rem;
+        padding: 0.16rem 0.5rem;
+        border: 2px solid rgba(255, 255, 255, 0.4);
+        border-radius: 0.55rem;
+        background: linear-gradient(145deg, #3f475c, #171b27);
+        color: var(--text);
+        font-size: 0.92rem;
+        font-weight: 900;
+        line-height: 1;
+        white-space: nowrap;
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.72);
+        box-shadow:
+          inset 0 2px 2px rgba(255, 255, 255, 0.32),
+          inset 0 -3px 4px rgba(0, 0, 0, 0.38),
+          0 3px 0 rgba(0, 0, 0, 0.42),
+          0 5px 10px rgba(0, 0, 0, 0.24);
+      }
+
+      .key::after {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0.12rem 0.22rem auto;
+        height: 35%;
+        border-radius: inherit;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), transparent);
+        pointer-events: none;
+      }
+
+      .mode-playstation:is(.key-lightPunch, .key-heavyPunch, .key-lightKick, .key-heavyKick),
+      .mode-xbox:is(.key-lightPunch, .key-heavyPunch, .key-lightKick, .key-heavyKick) {
+        width: 2.2rem;
+        min-width: 2.2rem;
+        height: 2.2rem;
+        min-height: 2.2rem;
+        padding: 0;
+        border-radius: 50%;
+        font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+        font-size: 1.12rem;
+        font-weight: 950;
+      }
+
+      .mode-playstation.key-lightPunch {
+        background: radial-gradient(circle at 35% 28%, #ff9bd3, #d63890 58%, #771345);
+        box-shadow: inset 0 2px 2px #ffd3ea, inset 0 -3px 4px #631038, 0 3px 0 #4b0a2a, 0 0 10px rgba(255, 74, 166, 0.42);
+      }
+
+      .mode-playstation.key-heavyPunch {
+        background: radial-gradient(circle at 35% 28%, #81f1a3, #20ad5b 58%, #0a572a);
+        box-shadow: inset 0 2px 2px #c8ffd8, inset 0 -3px 4px #08441f, 0 3px 0 #063419, 0 0 10px rgba(44, 218, 101, 0.38);
+      }
+
+      .mode-playstation.key-lightKick {
+        background: radial-gradient(circle at 35% 28%, #91ceff, #287ddc 58%, #123f88);
+        box-shadow: inset 0 2px 2px #d2ebff, inset 0 -3px 4px #10356f, 0 3px 0 #0a2858, 0 0 10px rgba(53, 142, 255, 0.4);
+      }
+
+      .mode-playstation.key-heavyKick {
+        background: radial-gradient(circle at 35% 28%, #ff999b, #da3a3e 58%, #7c181b);
+        box-shadow: inset 0 2px 2px #ffd0d1, inset 0 -3px 4px #671316, 0 3px 0 #4c0c0f, 0 0 10px rgba(255, 64, 70, 0.42);
+      }
+
+      .mode-xbox.key-lightPunch {
+        background: radial-gradient(circle at 35% 28%, #8bc8ff, #247dcc 58%, #123f79);
+        box-shadow: inset 0 2px 2px #d4ecff, inset 0 -3px 4px #103463, 0 3px 0 #0a274b, 0 0 10px rgba(48, 145, 255, 0.38);
+      }
+
+      .mode-xbox.key-heavyPunch {
+        background: radial-gradient(circle at 35% 28%, #ffe985, #e1b718 58%, #826303);
+        color: #10131b;
+        text-shadow: 0 1px 1px rgba(255, 255, 255, 0.35);
+        box-shadow: inset 0 2px 2px #fff4bc, inset 0 -3px 4px #6e5303, 0 3px 0 #4f3b02, 0 0 10px rgba(255, 210, 49, 0.38);
+      }
+
+      .mode-xbox.key-lightKick {
+        background: radial-gradient(circle at 35% 28%, #9be88f, #46a93e 58%, #1b5f19);
+        box-shadow: inset 0 2px 2px #d9ffd3, inset 0 -3px 4px #174f15, 0 3px 0 #103b0f, 0 0 10px rgba(78, 190, 67, 0.38);
+      }
+
+      .mode-xbox.key-heavyKick {
+        background: radial-gradient(circle at 35% 28%, #ff9799, #d93a3d 58%, #7b181a);
+        box-shadow: inset 0 2px 2px #ffd0d1, inset 0 -3px 4px #661315, 0 3px 0 #4c0d0e, 0 0 10px rgba(255, 64, 68, 0.4);
+      }
+
+      .mode-playstation:is(.key-l1, .key-l2, .key-r1, .key-r2),
+      .mode-xbox:is(.key-l1, .key-l2, .key-r1, .key-r2) {
+        background: #565f73;
+      }
+
+      .mode-common.key-lightPunch {
+        background: #2478c5;
+      }
+
+      .mode-common.key-heavyPunch {
+        background: #d8aa13;
+        color: #10131b;
+      }
+
+      .mode-common.key-lightKick {
+        background: #3c9b38;
+      }
+
+      .mode-common.key-heavyKick {
+        background: #d5383b;
+      }
+
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      @media (max-width: 720px) {
+        .app-shell {
+          width: min(100% - 1rem, 1180px);
+          padding-top: 0.5rem;
+        }
+
+        .toolbar {
+          grid-template-columns: 1fr auto;
+        }
+
+        .toolbar select {
+          grid-column: 1 / -1;
+        }
+
+        .combo-row {
+          grid-template-columns: 1fr;
+          gap: 0.55rem;
+          padding: 0.75rem;
+        }
+
+        .combo-sequence {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .step {
+          width: 100%;
+        }
+
+        .step-separator {
+          display: none;
+        }
+      }
+
+      @media (orientation: portrait) and (max-aspect-ratio: 3 / 4) {
+        .app-shell {
+          width: min(100% - 1rem, 52rem);
+        }
+
+        .toolbar {
+          grid-template-columns: minmax(0, 1fr) auto;
+        }
+
+        .toolbar select {
+          grid-column: 1 / -1;
+        }
+
+        .combo-row {
+          grid-template-columns: 1fr;
+          gap: 0.6rem;
+        }
+
+        .combo-sequence {
+          display: grid;
+          grid-template-columns: 1fr;
+        }
+
+        .step,
+        .search-button {
+          min-height: 3rem;
+        }
+
+        .step-separator {
+          display: none;
+        }
+      }
+
+      @media (orientation: landscape) and (min-aspect-ratio: 4 / 3) {
+        .app-shell {
+          width: min(1440px, calc(100% - 2rem));
+        }
+
+        .combo-row {
+          grid-template-columns: minmax(14rem, 0.62fr) minmax(0, 2.38fr);
+        }
+
+        .step {
+          font-size: clamp(0.78rem, 0.8vw, 0.9rem);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app-shell">
+      <form id="searchForm" class="toolbar" role="search">
+        <label class="sr-only" for="searchInput">Search combos</label>
+        <input id="searchInput" type="search" placeholder="Search combos..." autocomplete="off">
+        <button class="search-button" type="submit">Search</button>
+        <label class="sr-only" for="keyMode">Button display</label>
+        <select id="keyMode" aria-label="Button display">
+          <option value="playstation">PlayStation</option>
+          <option value="xbox">Xbox</option>
+          <option value="common" selected>Common controls</option>
+        </select>
+      </form>
+      <ol id="comboList" class="combo-list"></ol>
+    </main>
+
+    <script>
+/*
+  Data source for the local combo app.
+  Edit only this file to add or update brawlers and combos.
+
+  Important:
+  These combos are demonstrative training notes. They are not official data,
+  do not include official numerical stats, and must be checked and updated
+  manually by a player before competitive use.
+*/
+
+const comboDataInfo = {
+  version: "1.0.0-demo",
+  disclaimer:
+    "Combo dimostrative: controllare e aggiornare manualmente in base alla versione del gioco e al proprio stile.",
+  defaultImage: "assets/brawlers/placeholder.svg"
+};
+
+const brawlers = [
+  {
+    id: "bodvar",
+    name: "Bodvar",
+    role: "Spada e martello",
+    image: "assets/brawlers/bodvar.svg",
+    combos: [
+      {
+        title: "Pressione con spada",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Sequenza dimostrativa per aprire lo scambio e restare vicino al bersaglio.",
+        sequence: [
+          "Avvicinati con movimento laterale",
+          "Usa attacco leggero laterale",
+          "Segui con attacco leggero neutro",
+          "Chiudi con attacco aereo verso il basso"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Controllo spazio", "Recupero posizione"],
+        notes:
+          "Dimostrativa: verifica finestre, distanza e risposta dell'avversario in allenamento.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Martello da bordo arena",
+        difficulty: "Media",
+        mode: "2v2",
+        description:
+          "Combo dimostrativa per respingere un avversario vicino al limite della mappa.",
+        sequence: [
+          "Posizionati tra avversario e centro arena",
+          "Usa attacco leggero laterale con martello",
+          "Fai un piccolo salto in avanti",
+          "Colpisci con recupero aereo"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Controllo bordo", "Pressione squadra"],
+        notes:
+          "Dimostrativa: evita di inseguire troppo in profondita se il compagno non copre.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Cambio ritmo spada-martello",
+        difficulty: "Difficile",
+        mode: "Sperimentale",
+        description:
+          "Catena dimostrativa per alternare lettura difensiva e risposta rapida.",
+        sequence: [
+          "Bait della schivata avversaria",
+          "Attacco leggero verso il basso",
+          "Scatto breve in avanti",
+          "Attacco pesante laterale con martello"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Lettura schivata", "Punizione"],
+        notes:
+          "Dimostrativa: aggiorna dopo aver testato timing e distanza nel training.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "cassidy",
+    name: "Cassidy",
+    role: "Martello e pistole",
+    image: "assets/brawlers/cassidy.svg",
+    combos: [
+      {
+        title: "Pistole in avanzamento",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Sequenza dimostrativa per tenere pressione da media distanza senza esporsi troppo.",
+        sequence: [
+          "Mantieni distanza media",
+          "Usa attacco leggero laterale con pistole",
+          "Fai dash in avanti",
+          "Concludi con attacco leggero neutro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Distanza", "Ritmo"],
+        notes:
+          "Dimostrativa: controllare manualmente se la sequenza resta coerente dopo patch.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Martello anti-salto",
+        difficulty: "Media",
+        mode: "2v2",
+        description:
+          "Combo dimostrativa pensata per punire chi salta sopra Cassidy.",
+        sequence: [
+          "Aspetta il salto avversario",
+          "Usa attacco leggero neutro con martello",
+          "Segui con salto verticale",
+          "Colpisci con attacco aereo neutro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Anti-air", "Copertura compagno"],
+        notes:
+          "Dimostrativa: richiede lettura del salto, non usarla come automatismo.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Punizione dopo schivata",
+        difficulty: "Difficile",
+        mode: "Sperimentale",
+        description:
+          "Catena dimostrativa per leggere una schivata e trasformarla in pressione.",
+        sequence: [
+          "Fingi attacco laterale",
+          "Attendi la schivata",
+          "Scatta verso il punto di arrivo",
+          "Usa attacco pesante laterale"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Lettura", "Punizione"],
+        notes:
+          "Dimostrativa: il tempismo cambia molto in base al comportamento del rivale.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "orion",
+    name: "Orion",
+    role: "Lancia e lanciarazzi",
+    image: "assets/brawlers/orion.svg",
+    combos: [
+      {
+        title: "Lancia lineare",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Sequenza dimostrativa per usare la portata della lancia in modo semplice.",
+        sequence: [
+          "Resta appena fuori dalla portata avversaria",
+          "Usa attacco leggero laterale con lancia",
+          "Avanza con dash",
+          "Chiudi con attacco leggero verso il basso"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Portata", "Controllo centro"],
+        notes:
+          "Dimostrativa: controllare manualmente distanza iniziale e direzione del dash.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Lanciarazzi verticale",
+        difficulty: "Media",
+        mode: "2v2",
+        description:
+          "Combo dimostrativa per alzare l'avversario e lasciare spazio al compagno.",
+        sequence: [
+          "Colpisci con attacco leggero neutro",
+          "Salta seguendo il bersaglio",
+          "Usa attacco aereo neutro",
+          "Riposizionati al centro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Verticalita", "Setup squadra"],
+        notes:
+          "Dimostrativa: da aggiornare manualmente in base alla mappa e al partner.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Lettura con firma laterale",
+        difficulty: "Difficile",
+        mode: "Sperimentale",
+        description:
+          "Sequenza dimostrativa basata su previsione della schivata laterale.",
+        sequence: [
+          "Forza l'avversario a schivare lateralmente",
+          "Fermati per non superarlo",
+          "Attiva attacco pesante laterale",
+          "Recupera posizione dopo il colpo"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Previsione", "Controllo bordo"],
+        notes:
+          "Dimostrativa: non e una statistica ufficiale, verifica in training.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "hattori",
+    name: "Hattori",
+    role: "Spada e lancia",
+    image: "assets/brawlers/hattori.svg",
+    combos: [
+      {
+        title: "Spada rapida",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Combo dimostrativa per entrare, colpire e uscire rapidamente.",
+        sequence: [
+          "Entra con dash breve",
+          "Usa attacco leggero laterale",
+          "Continua con attacco leggero verso il basso",
+          "Allontanati con salto"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Mobilita", "Disimpegno"],
+        notes:
+          "Dimostrativa: utile come schema base, da rifinire manualmente.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Lancia di controllo",
+        difficulty: "Media",
+        mode: "2v2",
+        description:
+          "Sequenza dimostrativa per proteggere spazio e rallentare l'ingresso avversario.",
+        sequence: [
+          "Mantieni centro arena",
+          "Usa attacco leggero laterale con lancia",
+          "Leggi il rientro avversario",
+          "Punisci con attacco aereo verso il basso"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Zona", "Difesa"],
+        notes:
+          "Dimostrativa: controlla manualmente il timing contro personaggi veloci.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Rientro aggressivo",
+        difficulty: "Difficile",
+        mode: "Sperimentale",
+        description:
+          "Catena dimostrativa per trasformare il recupero in una pressione inattesa.",
+        sequence: [
+          "Rientra basso dal bordo",
+          "Salta e usa recupero aereo",
+          "Atterra dietro il bersaglio",
+          "Chiudi con attacco leggero neutro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Rientro", "Sorpresa"],
+        notes:
+          "Dimostrativa: rischiosa se l'avversario copre il bordo con anticipo.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "queen-nai",
+    name: "Queen Nai",
+    role: "Katars e lancia",
+    image: "assets/brawlers/queen-nai.svg",
+    combos: [
+      {
+        title: "Katars ravvicinati",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Sequenza dimostrativa per iniziare pressione corpo a corpo.",
+        sequence: [
+          "Avvicinati coprendo la diagonale",
+          "Usa attacco leggero laterale con katars",
+          "Continua con attacco leggero verso il basso",
+          "Esci con salto laterale"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Corpo a corpo", "Uscita"],
+        notes:
+          "Dimostrativa: controllare manualmente se il bersaglio puo schivare tra i colpi.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Lancia di interdizione",
+        difficulty: "Media",
+        mode: "2v2",
+        description:
+          "Combo dimostrativa per rallentare una spinta avversaria su una corsia.",
+        sequence: [
+          "Occupa una linea orizzontale",
+          "Usa attacco leggero laterale con lancia",
+          "Indietreggia di mezzo passo",
+          "Rispondi con attacco pesante neutro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Interdizione", "Tenuta area"],
+        notes:
+          "Dimostrativa: non sostituisce prove reali su hitbox e spacing.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Trappola dopo atterraggio",
+        difficulty: "Difficile",
+        mode: "Sperimentale",
+        description:
+          "Sequenza dimostrativa basata sulla previsione dell'atterraggio avversario.",
+        sequence: [
+          "Lascia spazio al salto avversario",
+          "Muoviti sotto il punto di caduta",
+          "Usa attacco pesante verso l'alto",
+          "Segui con attacco aereo neutro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Lettura atterraggio", "Verticalita"],
+        notes:
+          "Dimostrativa: aggiorna manualmente dopo prove contro avversari reali.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "ember",
+    name: "Ember",
+    role: "Arco e katars",
+    image: "assets/brawlers/ember.svg",
+    combos: [
+      {
+        title: "Arco di apertura",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Combo dimostrativa per iniziare pressione da distanza sicura.",
+        sequence: [
+          "Mantieni distanza orizzontale",
+          "Usa attacco leggero laterale con arco",
+          "Avanza dopo il contatto",
+          "Usa attacco leggero neutro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Distanza", "Inseguimento"],
+        notes:
+          "Dimostrativa: verificare manualmente le finestre in allenamento.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Katars a pressione continua",
+        difficulty: "Media",
+        mode: "Sperimentale",
+        description:
+          "Sequenza dimostrativa per restare agganciati al bersaglio dopo un primo colpo.",
+        sequence: [
+          "Entra con dash laterale",
+          "Usa attacco leggero verso il basso",
+          "Fai salto breve",
+          "Colpisci con attacco aereo laterale"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Pressione", "Mobilita"],
+        notes:
+          "Dimostrativa: alcune risposte avversarie possono interromperla.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Copertura per il compagno",
+        difficulty: "Difficile",
+        mode: "2v2",
+        description:
+          "Combo dimostrativa per creare un'apertura mentre il compagno avanza.",
+        sequence: [
+          "Stai dietro al compagno",
+          "Copri con attacco leggero laterale con arco",
+          "Segui il bersaglio in diagonale",
+          "Chiudi con attacco aereo verso il basso"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Supporto", "Zona"],
+        notes:
+          "Dimostrativa: coordinare il timing col partner prima di usarla.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "koji",
+    name: "Koji",
+    role: "Arco e spada",
+    image: "assets/brawlers/koji.svg",
+    combos: [
+      {
+        title: "Spada pulita",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Sequenza dimostrativa semplice per colpire e mantenere controllo.",
+        sequence: [
+          "Entra dopo un whiff avversario",
+          "Usa attacco leggero laterale con spada",
+          "Continua con attacco leggero neutro",
+          "Riposizionati al centro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Punizione", "Centro arena"],
+        notes:
+          "Dimostrativa: controllare manualmente il timing dopo la schivata.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Arco a distanza media",
+        difficulty: "Media",
+        mode: "2v2",
+        description:
+          "Combo dimostrativa per bloccare un corridoio e lasciare spazio al compagno.",
+        sequence: [
+          "Tieni una linea laterale",
+          "Usa attacco leggero laterale con arco",
+          "Salta in diagonale",
+          "Colpisci con attacco aereo neutro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Copertura", "Distanza"],
+        notes:
+          "Dimostrativa: adattare a posizione del compagno e mappa.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Firma su lettura",
+        difficulty: "Difficile",
+        mode: "Sperimentale",
+        description:
+          "Catena dimostrativa che richiede previsione del movimento avversario.",
+        sequence: [
+          "Mostra pressione con attacco leggero",
+          "Aspetta la schivata verso l'interno",
+          "Fai mezzo passo indietro",
+          "Usa attacco pesante laterale"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Previsione", "Punizione"],
+        notes:
+          "Dimostrativa: non usare come dato ufficiale, testare manualmente.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "asuri",
+    name: "Asuri",
+    role: "Katars e spada",
+    image: "assets/brawlers/asuri.svg",
+    combos: [
+      {
+        title: "Ingresso con katars",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Sequenza dimostrativa per entrare velocemente e creare pressione.",
+        sequence: [
+          "Scatta in diagonale verso il bersaglio",
+          "Usa attacco leggero laterale con katars",
+          "Continua con attacco leggero verso il basso",
+          "Spostati fuori portata"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Velocita", "Pressione"],
+        notes:
+          "Dimostrativa: controllare manualmente se resta sicura contro armi lunghe.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Spada da risposta",
+        difficulty: "Media",
+        mode: "Sperimentale",
+        description:
+          "Combo dimostrativa per punire un attacco mancato e prendere centro.",
+        sequence: [
+          "Aspetta il colpo mancato",
+          "Avanza con dash corto",
+          "Usa attacco leggero laterale con spada",
+          "Segui con attacco aereo laterale"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Risposta", "Mobilita"],
+        notes:
+          "Dimostrativa: aggiornare manualmente dopo prove su avversari diversi.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Caccia sul bordo",
+        difficulty: "Difficile",
+        mode: "2v2",
+        description:
+          "Sequenza dimostrativa per tenere pressione vicino al bordo senza perdere posizione.",
+        sequence: [
+          "Spingi il bersaglio verso il limite",
+          "Copri la schivata con attacco leggero neutro",
+          "Salta in avanti",
+          "Colpisci con attacco aereo verso il basso"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Bordo", "Controllo"],
+        notes:
+          "Dimostrativa: fermati se perdi il vantaggio di posizione.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "val",
+    name: "Val",
+    role: "Guanti e spada",
+    image: "assets/brawlers/val.svg",
+    combos: [
+      {
+        title: "Guanti base",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Combo dimostrativa breve per iniziare pressione con i guanti.",
+        sequence: [
+          "Avvicinati dopo un passo laterale",
+          "Usa attacco leggero laterale con guanti",
+          "Continua con attacco leggero verso il basso",
+          "Resta pronto alla schivata avversaria"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Aggancio", "Pressione"],
+        notes:
+          "Dimostrativa: verifica manualmente le finestre tra i colpi.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Spada di sicurezza",
+        difficulty: "Media",
+        mode: "2v2",
+        description:
+          "Sequenza dimostrativa per proteggere il compagno e rientrare in posizione.",
+        sequence: [
+          "Copri la linea davanti al compagno",
+          "Usa attacco leggero laterale con spada",
+          "Salta indietro",
+          "Punisci con attacco aereo laterale"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Supporto", "Sicurezza"],
+        notes:
+          "Dimostrativa: adattare se il compagno avanza o arretra.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Lettura ravvicinata",
+        difficulty: "Difficile",
+        mode: "Sperimentale",
+        description:
+          "Catena dimostrativa per punire una schivata corta vicino a Val.",
+        sequence: [
+          "Costringi il bersaglio a schivare",
+          "Segui con micro movimento",
+          "Usa attacco leggero neutro con guanti",
+          "Chiudi con recupero aereo"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Lettura", "Contatto"],
+        notes:
+          "Dimostrativa: richiede pratica, controllare manualmente contro bot e giocatori.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  },
+  {
+    id: "mordex",
+    name: "Mordex",
+    role: "Falce e guanti",
+    image: "assets/brawlers/mordex.svg",
+    combos: [
+      {
+        title: "Falce di controllo",
+        difficulty: "Facile",
+        mode: "1v1",
+        description:
+          "Sequenza dimostrativa per spostare il bersaglio e mantenere vantaggio.",
+        sequence: [
+          "Entra con movimento diagonale",
+          "Usa attacco leggero laterale con falce",
+          "Scegli direzione di uscita",
+          "Riposizionati per il prossimo colpo"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Controllo", "Direzione"],
+        notes:
+          "Dimostrativa: la direzione va scelta manualmente in base alla risposta avversaria.",
+        duration: "Circa 3 secondi"
+      },
+      {
+        title: "Guanti in inseguimento",
+        difficulty: "Media",
+        mode: "Sperimentale",
+        description:
+          "Combo dimostrativa per restare vicino dopo una schivata avversaria.",
+        sequence: [
+          "Costringi una schivata laterale",
+          "Segui con dash corto",
+          "Usa attacco leggero verso il basso con guanti",
+          "Continua con attacco aereo laterale"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Inseguimento", "Pressione"],
+        notes:
+          "Dimostrativa: aggiornare dopo prova manuale dei timing.",
+        duration: "Circa 4 secondi"
+      },
+      {
+        title: "Bordo aggressivo",
+        difficulty: "Difficile",
+        mode: "2v2",
+        description:
+          "Sequenza dimostrativa per minacciare un rientro senza lasciare solo il compagno.",
+        sequence: [
+          "Porta il bersaglio verso il bordo",
+          "Fingi discesa fuori arena",
+          "Torna sul bordo con recupero",
+          "Punisci il rientro con attacco leggero neutro"
+        ],
+        gadget: "Non applicabile: campo mantenuto per note personalizzate",
+        starPower: "Non applicabile: campo mantenuto per note personalizzate",
+        gears: ["Bordo", "Rientro"],
+        notes:
+          "Dimostrativa: rischiosa in 2v2 se il compagno non copre il centro.",
+        duration: "Circa 5 secondi"
+      }
+    ]
+  }
+];
+
+window.BRAWLHALLA_COMBO_DATA = {
+  comboDataInfo,
+  brawlers
+};
+
+    </script>
+    <script>
+      (() => {
+        "use strict";
+
+        const translations = {
+          "Pressione con spada": "Sword Pressure",
+          "Martello da bordo arena": "Edge Hammer",
+          "Cambio ritmo spada-martello": "Sword-Hammer Rhythm Shift",
+          "Pistole in avanzamento": "Advancing Blasters",
+          "Martello anti-salto": "Anti-Jump Hammer",
+          "Punizione dopo schivata": "Post-Dodge Punish",
+          "Lancia lineare": "Linear Spear",
+          "Lanciarazzi verticale": "Vertical Rocket Lance",
+          "Lettura con firma laterale": "Side Signature Read",
+          "Spada rapida": "Quick Sword",
+          "Lancia di controllo": "Spear Control",
+          "Rientro aggressivo": "Aggressive Recovery",
+          "Katars ravvicinati": "Close-Range Katars",
+          "Lancia di interdizione": "Denial Spear",
+          "Trappola dopo atterraggio": "Landing Trap",
+          "Arco di apertura": "Bow Opener",
+          "Katars a pressione continua": "Continuous Katar Pressure",
+          "Copertura per il compagno": "Teammate Cover",
+          "Spada pulita": "Clean Sword",
+          "Arco a distanza media": "Mid-Range Bow",
+          "Firma su lettura": "Signature Read",
+          "Ingresso con katars": "Katar Entry",
+          "Spada da risposta": "Counter Sword",
+          "Caccia sul bordo": "Edge Chase",
+          "Guanti base": "Basic Gauntlets",
+          "Spada di sicurezza": "Safe Sword",
+          "Lettura ravvicinata": "Close-Range Read",
+          "Falce di controllo": "Scythe Control",
+          "Guanti in inseguimento": "Chasing Gauntlets",
+          "Bordo aggressivo": "Aggressive Edge",
+          "Avvicinati con movimento laterale": "Approach with lateral movement",
+          "Usa attacco leggero laterale": "Use side light attack",
+          "Segui con attacco leggero neutro": "Follow with neutral light attack",
+          "Chiudi con attacco aereo verso il basso": "Finish with down aerial attack",
+          "Posizionati tra avversario e centro arena": "Position yourself between the opponent and center stage",
+          "Usa attacco leggero laterale con martello": "Use side light attack with hammer",
+          "Fai un piccolo salto in avanti": "Perform a short forward jump",
+          "Colpisci con recupero aereo": "Hit with aerial recovery",
+          "Bait della schivata avversaria": "Bait the opponent's dodge",
+          "Attacco leggero verso il basso": "Down light attack",
+          "Scatto breve in avanti": "Short forward dash",
+          "Attacco pesante laterale con martello": "Side heavy attack with hammer",
+          "Mantieni distanza media": "Maintain mid range",
+          "Usa attacco leggero laterale con pistole": "Use side light attack with blasters",
+          "Fai dash in avanti": "Dash forward",
+          "Concludi con attacco leggero neutro": "Finish with neutral light attack",
+          "Aspetta il salto avversario": "Wait for the opponent's jump",
+          "Usa attacco leggero neutro con martello": "Use neutral light attack with hammer",
+          "Segui con salto verticale": "Follow with a vertical jump",
+          "Colpisci con attacco aereo neutro": "Hit with neutral aerial attack",
+          "Fingi attacco laterale": "Feint a side attack",
+          "Attendi la schivata": "Wait for the dodge",
+          "Scatta verso il punto di arrivo": "Dash to the landing point",
+          "Usa attacco pesante laterale": "Use side heavy attack",
+          "Resta appena fuori dalla portata avversaria": "Stay just outside the opponent's range",
+          "Usa attacco leggero laterale con lancia": "Use side light attack with spear",
+          "Avanza con dash": "Advance with a dash",
+          "Chiudi con attacco leggero verso il basso": "Finish with down light attack",
+          "Colpisci con attacco leggero neutro": "Hit with neutral light attack",
+          "Salta seguendo il bersaglio": "Jump after the target",
+          "Usa attacco aereo neutro": "Use neutral aerial attack",
+          "Riposizionati al centro": "Reposition at center stage",
+          "Forza l'avversario a schivare lateralmente": "Force the opponent to dodge sideways",
+          "Fermati per non superarlo": "Stop before passing the opponent",
+          "Attiva attacco pesante laterale": "Trigger side heavy attack",
+          "Recupera posizione dopo il colpo": "Recover position after the hit",
+          "Entra con dash breve": "Enter with a short dash",
+          "Continua con attacco leggero verso il basso": "Continue with down light attack",
+          "Allontanati con salto": "Disengage with a jump",
+          "Mantieni centro arena": "Hold center stage",
+          "Leggi il rientro avversario": "Read the opponent's return",
+          "Punisci con attacco aereo verso il basso": "Punish with down aerial attack",
+          "Rientra basso dal bordo": "Recover low from the edge",
+          "Salta e usa recupero aereo": "Jump and use aerial recovery",
+          "Atterra dietro il bersaglio": "Land behind the target",
+          "Chiudi con attacco leggero neutro": "Finish with neutral light attack",
+          "Avvicinati coprendo la diagonale": "Approach while covering the diagonal",
+          "Usa attacco leggero laterale con katars": "Use side light attack with katars",
+          "Esci con salto laterale": "Exit with a side jump",
+          "Occupa una linea orizzontale": "Control a horizontal lane",
+          "Indietreggia di mezzo passo": "Step back half a step",
+          "Rispondi con attacco pesante neutro": "Answer with neutral heavy attack",
+          "Lascia spazio al salto avversario": "Leave room for the opponent's jump",
+          "Muoviti sotto il punto di caduta": "Move under the landing point",
+          "Usa attacco pesante verso l'alto": "Use up heavy attack",
+          "Segui con attacco aereo neutro": "Follow with neutral aerial attack",
+          "Mantieni distanza orizzontale": "Maintain horizontal distance",
+          "Usa attacco leggero laterale con arco": "Use side light attack with bow",
+          "Avanza dopo il contatto": "Advance after contact",
+          "Usa attacco leggero neutro": "Use neutral light attack",
+          "Entra con dash laterale": "Enter with a side dash",
+          "Usa attacco leggero verso il basso": "Use down light attack",
+          "Fai salto breve": "Perform a short jump",
+          "Colpisci con attacco aereo laterale": "Hit with side aerial attack",
+          "Stai dietro al compagno": "Stay behind your teammate",
+          "Copri con attacco leggero laterale con arco": "Cover with side light attack using bow",
+          "Segui il bersaglio in diagonale": "Follow the target diagonally",
+          "Entra dopo un whiff avversario": "Enter after the opponent whiffs",
+          "Usa attacco leggero laterale con spada": "Use side light attack with sword",
+          "Continua con attacco leggero neutro": "Continue with neutral light attack",
+          "Tieni una linea laterale": "Hold a side lane",
+          "Salta in diagonale": "Jump diagonally",
+          "Mostra pressione con attacco leggero": "Apply pressure with a light attack",
+          "Aspetta la schivata verso l'interno": "Wait for the inward dodge",
+          "Fai mezzo passo indietro": "Take half a step back",
+          "Scatta in diagonale verso il bersaglio": "Dash diagonally toward the target",
+          "Spostati fuori portata": "Move out of range",
+          "Aspetta il colpo mancato": "Wait for the missed attack",
+          "Avanza con dash corto": "Advance with a short dash",
+          "Segui con attacco aereo laterale": "Follow with side aerial attack",
+          "Spingi il bersaglio verso il limite": "Push the target toward the edge",
+          "Copri la schivata con attacco leggero neutro": "Cover the dodge with neutral light attack",
+          "Salta in avanti": "Jump forward",
+          "Colpisci con attacco aereo verso il basso": "Hit with down aerial attack",
+          "Avvicinati dopo un passo laterale": "Approach after a side step",
+          "Usa attacco leggero laterale con guanti": "Use side light attack with gauntlets",
+          "Resta pronto alla schivata avversaria": "Stay ready for the opponent's dodge",
+          "Copri la linea davanti al compagno": "Cover the lane in front of your teammate",
+          "Salta indietro": "Jump backward",
+          "Punisci con attacco aereo laterale": "Punish with side aerial attack",
+          "Costringi il bersaglio a schivare": "Force the target to dodge",
+          "Segui con micro movimento": "Follow with a micro movement",
+          "Usa attacco leggero neutro con guanti": "Use neutral light attack with gauntlets",
+          "Chiudi con recupero aereo": "Finish with aerial recovery",
+          "Entra con movimento diagonale": "Enter with diagonal movement",
+          "Usa attacco leggero laterale con falce": "Use side light attack with scythe",
+          "Scegli direzione di uscita": "Choose an exit direction",
+          "Riposizionati per il prossimo colpo": "Reposition for the next hit",
+          "Costringi una schivata laterale": "Force a side dodge",
+          "Segui con dash corto": "Follow with a short dash",
+          "Usa attacco leggero verso il basso con guanti": "Use down light attack with gauntlets",
+          "Continua con attacco aereo laterale": "Continue with side aerial attack",
+          "Porta il bersaglio verso il bordo": "Drive the target toward the edge",
+          "Fingi discesa fuori arena": "Feint a drop offstage",
+          "Torna sul bordo con recupero": "Return to the edge with recovery",
+          "Punisci il rientro con attacco leggero neutro": "Punish the return with neutral light attack"
+        };
+
+        const labels = {
+          playstation: {
+            lightPunch: "□",
+            heavyPunch: "△",
+            lightKick: "✕",
+            heavyKick: "○",
+            l1: "L1",
+            l2: "L2",
+            r1: "R1",
+            r2: "R2"
+          },
+          xbox: {
+            lightPunch: "X",
+            heavyPunch: "Y",
+            lightKick: "A",
+            heavyKick: "B",
+            l1: "LB",
+            l2: "LT",
+            r1: "RB",
+            r2: "RT"
+          },
+          common: {
+            lightPunch: "Light Punch",
+            heavyPunch: "Heavy Punch",
+            lightKick: "Light Kick",
+            heavyKick: "Heavy Kick",
+            l1: "Grab",
+            l2: "Block",
+            r1: "Special 1",
+            r2: "Special 2"
+          }
+        };
+
+        const comboSources = {
+          database: "https://www.brawldatabase.com/combos/",
+          pocketGamer: "https://www.pocketgamer.com/brawlhalla/combos/",
+          steamGuide: "https://steamcommunity.com/sharedfiles/filedetails/?id=2949957153",
+          officialWiki: "https://brawlhalla.wiki.gg/wiki/Attacks"
+        };
+
+        const weaponCombos = {
+          Hammer: [
+            ["Down Light", "Neutral Light"],
+            ["Down Light", "Down Air"],
+            ["Down Air", "Recovery"],
+            ["Down Light", "Side Light"],
+            ["Side Light", "Neutral Light"],
+            ["Recovery", "Neutral Light"],
+            ["Down Light", "Side Air"],
+            ["Down Light", "Recovery"],
+            ["Recovery", "Down Air"],
+            ["Neutral Air", "Recovery"],
+            ["Neutral Light", "Recovery"],
+            ["Neutral Light", "Neutral Air"],
+            ["Neutral Air", "Side Air"],
+            ["Side Air", "Side Light"],
+            ["Down Light", "Jump", "Chase Dodge Side", "Recovery"]
+          ],
+          Sword: [
+            ["Neutral Air", "Recovery"],
+            ["Down Light", "Gravity Cancel", "Neutral Light"],
+            ["Down Light", "Recovery"],
+            ["Down Light", "Gravity Cancel", "Side Light"],
+            ["Down Light", "Side Air"],
+            ["Down Light", "Neutral Air"],
+            ["Down Light", "Down Air"],
+            ["Down Light", "Ground Pound"],
+            ["Side Light", "Neutral Light"],
+            ["Down Air", "Neutral Light"],
+            ["Side Air", "Neutral Light"],
+            ["Ground Pound", "Gravity Cancel", "Neutral Light"],
+            ["Neutral Light", "Down Light", "Neutral Air"],
+            ["Side Light", "Down Light", "Side Air"],
+            ["Down Light", "Down Air", "Recovery"]
+          ],
+          Blasters: [
+            ["Down Light", "Neutral Light"],
+            ["Down Light", "Neutral Air"],
+            ["Down Light", "Recovery"],
+            ["Down Light", "Side Light"],
+            ["Down Light", "Side Air"],
+            ["Down Light", "Down Air"],
+            ["Down Air", "Recovery"],
+            ["Side Air", "Neutral Light"],
+            ["Side Air", "Down Light"],
+            ["Side Air", "Side Light"],
+            ["Neutral Light", "Neutral Air"],
+            ["Down Air", "Neutral Light"],
+            ["Neutral Air", "Recovery"],
+            ["Down Air", "Side Air"],
+            ["Down Light", "Dash Jump", "Down Air"]
+          ],
+          "Rocket Lance": [
+            ["Side Light", "Neutral Light"],
+            ["Side Light", "Neutral Air"],
+            ["Side Light", "Down Air"],
+            ["Side Light", "Side Air"],
+            ["Side Light", "Recovery"],
+            ["End Down Air", "Neutral Light"],
+            ["End Down Air", "Down Light"],
+            ["End Down Air", "Side Light"],
+            ["Neutral Light", "Down Air"],
+            ["Down Light", "Neutral Light"],
+            ["Down Light", "Side Light"],
+            ["Side Light", "Neutral Air", "Side Air"],
+            ["Side Light", "Neutral Air", "Recovery"],
+            ["Down Air", "Neutral Light"],
+            ["Down Air", "Down Light"]
+          ],
+          Spear: [
+            ["Side Light", "Neutral Light"],
+            ["Side Air", "Neutral Light"],
+            ["Down Light", "Side Air"],
+            ["Down Light", "Neutral Air"],
+            ["Down Light", "Recovery"],
+            ["Side Air", "Side Light"],
+            ["Side Light", "Down Air"],
+            ["Side Light", "Down Light"],
+            ["Side Light", "Side Air"],
+            ["Neutral Light", "Neutral Light", "Neutral Light"],
+            ["Down Light", "Gravity Cancel", "Down Light", "Neutral Air"],
+            ["Down Light", "Gravity Cancel", "Down Light", "Side Air"],
+            ["Down Light", "Gravity Cancel", "Down Light", "Recovery"],
+            ["Neutral Air", "Side Air"],
+            ["Recovery", "Gravity Cancel", "Down Light", "Chase Dodge Up", "Neutral Air"]
+          ],
+          Katars: [
+            ["Neutral Light", "Down Light"],
+            ["Side Light", "Down Light"],
+            ["Side Light", "Neutral Light"],
+            ["Down Air", "Down Light"],
+            ["End Side Air", "Down Light"],
+            ["End Side Air", "Neutral Light"],
+            ["Ground Pound", "Gravity Cancel", "Down Light"],
+            ["Recovery", "Gravity Cancel", "Down Light"],
+            ["Down Air", "Neutral Light"],
+            ["Neutral Air", "Neutral Light"],
+            ["Neutral Air", "Down Light"],
+            ["Neutral Air", "Side Light", "Neutral Light"],
+            ["Neutral Air", "Side Light", "Down Light"],
+            ["Side Light", "Down Light", "Down Air"],
+            ["Neutral Light", "Recovery"]
+          ],
+          Bow: [
+            ["Side Light", "Side Air"],
+            ["Down Air", "Neutral Light"],
+            ["Neutral Light", "Neutral Air"],
+            ["Side Light", "Down Light"],
+            ["Down Air", "Side Air"],
+            ["End Down Air", "Side Light"],
+            ["Neutral Light", "Side Air"],
+            ["Neutral Light", "Down Air"],
+            ["Neutral Light", "Recovery"],
+            ["Down Light", "Neutral Air"],
+            ["Down Light", "Neutral Light"],
+            ["Down Light", "Side Air"],
+            ["Down Light", "Recovery"],
+            ["Side Light", "Down Light", "Neutral Light"],
+            ["Side Light", "Down Light", "Neutral Air"]
+          ],
+          Gauntlets: [
+            ["Down Light", "Neutral Light"],
+            ["Down Light", "Side Light"],
+            ["Down Light", "Down Air"],
+            ["Down Light", "Neutral Air"],
+            ["Down Light", "Recovery"],
+            ["Down Light", "Side Air"],
+            ["Neutral Air", "Gravity Cancel", "Neutral Light"],
+            ["Neutral Air", "Gravity Cancel", "Side Light"],
+            ["Neutral Air", "Down Air"],
+            ["Neutral Air", "Recovery"],
+            ["Neutral Air", "Side Air"],
+            ["Down Air", "Neutral Light"],
+            ["Side Air", "Neutral Light"],
+            ["Recovery", "Neutral Light"],
+            ["End Ground Pound", "Neutral Light"]
+          ],
+          Scythe: [
+            ["Side Air", "Side Light"],
+            ["Side Light", "Neutral Light"],
+            ["Neutral Light", "Neutral Air"],
+            ["Down Light", "Side Air"],
+            ["Down Light", "Neutral Light"],
+            ["Down Air", "Side Light"],
+            ["Side Air", "Neutral Air"],
+            ["Recovery", "Down Light"],
+            ["Side Light", "Down Air"],
+            ["Neutral Light", "Down Air"],
+            ["Recovery", "Down Air"],
+            ["Down Light", "Down Air"],
+            ["Ground Pound", "Down Light"],
+            ["Ground Pound", "Neutral Air"],
+            ["Neutral Light", "Recovery"]
+          ]
+        };
+
+        const legendWeapons = {
+          Bodvar: ["Sword", "Hammer"],
+          Cassidy: ["Hammer", "Blasters"],
+          Orion: ["Spear", "Rocket Lance"],
+          Hattori: ["Sword", "Spear"],
+          "Queen Nai": ["Katars", "Spear"],
+          Ember: ["Bow", "Katars"],
+          Koji: ["Bow", "Sword"],
+          Asuri: ["Katars", "Sword"],
+          Val: ["Sword", "Gauntlets"],
+          Mordex: ["Scythe", "Gauntlets"]
+        };
+
+        window.BRAWLHALLA_ONLINE_COMBOS = {
+          comboSources,
+          weaponCombos,
+          legendWeapons
+        };
+
+        const commandPatterns = [
+          [/end ground pound/gi, ["lightKick", "↓", "heavyPunch"]],
+          [/ground pound/gi, ["lightKick", "↓", "heavyPunch"]],
+          [/end down air/gi, ["lightKick", "↓", "lightPunch"]],
+          [/end side air/gi, ["lightKick", "→", "lightPunch"]],
+          [/dash jump/gi, ["→", "heavyKick", "lightKick"]],
+          [/chase dodge side/gi, ["→", "heavyKick"]],
+          [/chase dodge up/gi, ["↑", "heavyKick"]],
+          [/gravity cancel/gi, ["heavyKick"]],
+          [/down light/gi, ["↓", "lightPunch"]],
+          [/side light/gi, ["→", "lightPunch"]],
+          [/neutral light/gi, ["lightPunch"]],
+          [/down air/gi, ["lightKick", "↓", "lightPunch"]],
+          [/side air/gi, ["lightKick", "→", "lightPunch"]],
+          [/neutral air/gi, ["lightKick", "lightPunch"]],
+          [/down aerial attack/gi, ["lightKick", "↓", "lightPunch"]],
+          [/side aerial attack/gi, ["lightKick", "→", "lightPunch"]],
+          [/neutral aerial attack/gi, ["lightKick", "lightPunch"]],
+          [/aerial recovery/gi, ["lightKick", "↑", "heavyPunch"]],
+          [/down light attack/gi, ["↓", "lightPunch"]],
+          [/side light attack/gi, ["→", "lightPunch"]],
+          [/neutral light attack/gi, ["lightPunch"]],
+          [/light attack/gi, ["lightPunch"]],
+          [/up heavy attack/gi, ["↑", "heavyPunch"]],
+          [/side heavy attack/gi, ["→", "heavyPunch"]],
+          [/neutral heavy attack/gi, ["heavyPunch"]],
+          [/heavy attack/gi, ["heavyPunch"]],
+          [/dash diagonally/gi, ["↗", "heavyKick"]],
+          [/dash/gi, ["→", "heavyKick"]],
+          [/dodge/gi, ["heavyKick"]],
+          [/vertical jump/gi, ["lightKick", "↑"]],
+          [/forward jump|jump forward/gi, ["lightKick", "→"]],
+          [/side jump/gi, ["lightKick", "→"]],
+          [/short jump/gi, ["lightKick"]],
+          [/jump diagonally/gi, ["lightKick", "↗"]],
+          [/jump backward/gi, ["lightKick", "←"]],
+          [/jump/gi, ["lightKick"]],
+          [/recovery/gi, ["lightKick", "↑", "heavyPunch"]]
+        ];
+
+        const comboList = document.querySelector("#comboList");
+        const keyMode = document.querySelector("#keyMode");
+        const searchForm = document.querySelector("#searchForm");
+        const searchInput = document.querySelector("#searchInput");
+
+        function key(value, mode) {
+          const element = document.createElement("span");
+          element.className = `key key-${value} mode-${mode}`;
+          element.textContent = labels[mode][value] || value;
+          return element;
+        }
+
+        function translate(value) {
+          return translations[value] || value;
+        }
+
+        function appendTextWithCommands(container, source, mode) {
+          let parts = [{ type: "text", value: source }];
+
+          commandPatterns.forEach(([pattern, commands]) => {
+            parts = parts.flatMap((part) => {
+              if (part.type !== "text") {
+                return part;
+              }
+
+              const result = [];
+              let cursor = 0;
+              pattern.lastIndex = 0;
+              let match;
+
+              while ((match = pattern.exec(part.value)) !== null) {
+                if (match.index > cursor) {
+                  result.push({ type: "text", value: part.value.slice(cursor, match.index) });
+                }
+                result.push({ type: "commands", value: commands });
+                cursor = match.index + match[0].length;
+              }
+
+              if (cursor < part.value.length) {
+                result.push({ type: "text", value: part.value.slice(cursor) });
+              }
+
+              return result.length ? result : part;
+            });
+          });
+
+          parts.forEach((part) => {
+            if (part.type === "text") {
+              const cleaned = part.value.replace(/\s+/g, " ");
+              if (cleaned.trim()) {
+                container.append(document.createTextNode(cleaned));
+              }
+              return;
+            }
+
+            part.value.forEach((command) => container.append(key(command, mode)));
+          });
+        }
+
+        function render() {
+          const mode = keyMode.value;
+          const query = searchInput.value.trim().toLocaleLowerCase("en");
+          const rows = [];
+
+          window.BRAWLHALLA_COMBO_DATA.brawlers.forEach((brawler) => {
+            const combos = (legendWeapons[brawler.name] || []).flatMap((weapon) =>
+              weaponCombos[weapon].map((sequence, index) => ({
+                title: `${weapon} ${String(index + 1).padStart(2, "0")}`,
+                sequence
+              }))
+            );
+
+            combos.forEach((combo) => {
+              const title = combo.title;
+              const translatedSequence = combo.sequence;
+              const searchableText = [
+                brawler.name,
+                title,
+                ...translatedSequence
+              ].join(" ").toLocaleLowerCase("en");
+
+              if (query && !searchableText.includes(query)) {
+                return;
+              }
+
+              const row = document.createElement("li");
+              row.className = "combo-row";
+
+              const name = document.createElement("div");
+              name.className = "combo-name";
+              const brawlerName = document.createElement("strong");
+              brawlerName.textContent = brawler.name;
+              name.append(brawlerName, document.createTextNode(` — ${title || "Combo"}`));
+
+              const sequence = document.createElement("div");
+              sequence.className = "combo-sequence";
+              sequence.setAttribute("aria-label", `Sequence: ${translatedSequence.join(", then ")}`);
+
+              translatedSequence.forEach((stepText, index) => {
+                if (index > 0) {
+                  const separator = document.createElement("span");
+                  separator.className = "step-separator";
+                  separator.setAttribute("aria-hidden", "true");
+                  separator.textContent = "›";
+                  sequence.append(separator);
+                }
+
+                const step = document.createElement("span");
+                step.className = "step";
+                appendTextWithCommands(step, stepText, mode);
+                sequence.append(step);
+              });
+
+              row.append(name, sequence);
+              rows.push(row);
+            });
+          });
+
+          comboList.replaceChildren(...rows);
+        }
+
+        keyMode.addEventListener("change", render);
+        searchInput.addEventListener("input", render);
+        searchForm.addEventListener("submit", (event) => {
+          event.preventDefault();
+          render();
+        });
+        render();
+      })();
+    </script>
+  </body>
+</html>
